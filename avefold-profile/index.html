@@ -83,7 +83,15 @@
     .section-heading h2 { margin: 0; font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.2; letter-spacing: -.045em; }
     .section-note { margin: 0; color: var(--muted); font-size: .83rem; }
     .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .project-card { display: flex; min-width: 0; flex-direction: column; padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+    .project-card { position: relative; display: flex; min-width: 0; flex-direction: column; padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); transform: perspective(900px) rotateX(0) rotateY(0) translateZ(0); transform-style: preserve-3d; transition: transform 260ms cubic-bezier(.2,.7,.2,1), border-color 200ms ease, box-shadow 200ms ease; }
+    .project-card::after { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 48%); content: ""; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+    .project-card > * { position: relative; z-index: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .project-card:hover, .project-card:focus-within { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); box-shadow: 0 22px 52px rgb(32 37 32 / 11%); transform: perspective(900px) rotateX(1.5deg) rotateY(-1.5deg) translateY(-5px) translateZ(5px); }
+      .project-card:nth-child(2):hover, .project-card:nth-child(2):focus-within { transform: perspective(900px) rotateX(1.5deg) rotateY(0) translateY(-5px) translateZ(5px); }
+      .project-card:nth-child(3):hover, .project-card:nth-child(3):focus-within { transform: perspective(900px) rotateX(1.5deg) rotateY(1.5deg) translateY(-5px) translateZ(5px); }
+      .project-card:hover::after, .project-card:focus-within::after { opacity: 1; }
+    }
     .project-number { margin-bottom: 20px; color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .1em; }
     .project-card h3 { margin-bottom: 9px; font-size: 1.08rem; letter-spacing: -.025em; }
     .project-card > p { flex: 1; margin-bottom: 18px; color: var(--muted); font-size: .88rem; }
@@ -95,6 +103,9 @@
     .contact { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 25px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
     .contact h2 { margin: 0 0 4px; font-size: 1.12rem; letter-spacing: -.025em; }
     .contact p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .contact-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--accent-strong); font-size: .84rem; font-weight: 650; text-decoration: none; overflow-wrap: anywhere; transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease; }
+    .contact-link:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); }
     .contact-mark { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: var(--accent-soft); color: var(--accent-strong); }
     footer { padding: 20px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
     dialog { width: min(540px, calc(100% - 32px)); max-height: min(80vh, 680px); padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 28px 90px rgb(0 0 0 / 28%); }
@@ -104,7 +115,8 @@
     .dialog-top h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.04em; }
     .dialog-close { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); cursor: pointer; }
     .dialog-close:hover { background: var(--surface-soft); }
-    .dialog-content > p { margin: 22px 0; color: var(--muted); }
+    .dialog-content > p { margin: 0 0 23px; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+    .dialog-summary { margin-top: 23px !important; }
     .detail-label { margin: 0 0 10px; color: var(--ink); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     @media (max-width: 700px) {
@@ -120,6 +132,8 @@
       .project-number { margin-bottom: 12px; }
       .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
       .contact { padding: 20px; }
+      .contact-links { flex-direction: column; align-items: stretch; }
+      .contact-link { width: 100%; }
     }
     @media (min-width: 701px) and (max-width: 900px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (prefers-reduced-motion: reduce) {
@@ -190,7 +204,17 @@
       <div class="contact">
         <div>
           <h2 id="contact-heading">Contact</h2>
-          <p>Contact details can be shared on request.</p>
+          <p>Reach out about engineering opportunities or project discussions.</p>
+          <div class="contact-links">
+            <a class="contact-link" href="mailto:tusharkale816@gmail.com" aria-label="Email Tushar Kale at tusharkale816@gmail.com">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              tusharkale816@gmail.com
+            </a>
+            <a class="contact-link" href="tel:+917058949269" aria-label="Call Tushar Kale at plus 91 70589 49269">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.8 9 3l2 4.6-2 1.5a14 14 0 0 0 5.9 5.9l1.5-2L21 15l-.8 2.4a3 3 0 0 1-3.1 2.1A16.5 16.5 0 0 1 4.5 6.9a3 3 0 0 1 2.1-3.1Z"/></svg>
+              +91 70589 49269
+            </a>
+          </div>
         </div>
         <span class="contact-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
@@ -206,7 +230,8 @@
         <div><p class="eyebrow">Selected project</p><h2 id="dialog-title"></h2></div>
         <button class="dialog-close" type="button" aria-label="Close project details"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
       </div>
-      <p id="dialog-description"></p>
+      <h3 class="detail-label">Project overview</h3>
+      <p class="dialog-summary" id="dialog-description"></p>
       <h3 class="detail-label">Technologies</h3>
       <ul class="tags" id="dialog-tags"></ul>
     </div>
